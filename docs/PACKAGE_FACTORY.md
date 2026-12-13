@@ -173,9 +173,11 @@ across runs rather than in one:
   reading as green by absence. Each schedule has its own concurrency group
   and is never cancelled by a merge (#480).
 - A cell that hits the 6-hour job ceiling uploads what it built as a
-  `<cell>-partial` artifact, and the next run of the same cell restores it
-  (key-matched, `scripts/restore-partial-chain-output.py`) and continues
-  from there — the chain skips any package whose exact NVR already exists.
+  `<cell>-partial` artifact. The next run can resume from it when the action
+  key matches and GitHub identifies the producing run as headed by this
+  repository. The same rule applies to completed outputs. Runs from forks
+  cannot bank RPMs for reuse, and artifacts without provenance are ignored.
+  The chain skips packages whose exact NVR it has already restored.
 - One contract-driven drift workflow (`gap-drift.yml`, replacing the
   per-target copies) re-measures each declared gap against the live index
   when it changes and opens a review PR that adds new work and *removes*
