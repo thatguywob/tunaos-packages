@@ -127,8 +127,8 @@ case ${FORMAT:?} in
           if [[ -s /work/tunaos-published.repo ]]; then
             rpmkeys --import /keys/tunaos-public.asc
             cp /work/tunaos-published.repo /etc/zypp/repos.d/tunaos-published.repo
-            # Do not use the distro refresh helper here: it auto-imports keys.
-            zypper --non-interactive refresh
+            # Use only the already imported keys for the published repo.
+            bash /scripts/zypper-refresh-with-retry.sh --no-auto-import-keys
           fi
           zypper --non-interactive install rpm-build
           mapfile -t requirements < <(rpmspec -q --buildrequires /work/rpmbuild/SPECS/*.spec)
