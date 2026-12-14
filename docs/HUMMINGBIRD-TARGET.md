@@ -440,27 +440,88 @@ Only then may tunaOS advance its package pin and run image and runtime
 qualification. Existing image PR `tunaOS#3885` retains its manual merge
 fence and the observed beta.1 pin until that served evidence exists.
 
+## 12. The current utah-packages pin closes Tuna (2026-11-14)
 
-## Laptop audio firmware roots (#2064)
+The section 11 blockers came from a stale input, not from a missing build.
+The consumed utah-packages pin was `sha256:9cb66729…`, set on 2026-09-02.
+Renovate moves the tunaOS pin, but nothing moved this one.
 
-GNOME and COSMIC need and install `alsa-sof-firmware` and `alsa-firmware`.
-Rawhide's primary index names the SOF binary and source `alsa-sof-firmware`.
-It has no `sof-firmware` binary or provide. Fedora ships these sources separately
-from `linux-firmware`. The component audit holds both names in each desktop's install list.
+On 2026-11-14, the pin on tunaOS main is `sha256:fc3c1f34…`. That
+repository has 2615 binary packages, against 421 in the old pin. Utah
+builds them in Hummingbird's own root. They include these packages:
 
-Regenerate the runtime closure before the next chain build:
+- `rpm-ostree-2026.3-1.hum1.bfin`, the provider for TuneD's
+  `(rpm-ostree if bootc)`.
+- `tuned-2.28.0-1.hum1.bfin` and `tuned-ppd`.
+- `libcanberra-0.30-1.hum1.bfin` with its backends, and `libvorbis`.
+- `iw`, which `tuned` needs.
 
-```sh
-scripts/measure-target-gap.py --target hummingbird \
-  --report-json docs/hummingbird-desktop-gap.json \
-  --build-order build-order-hummingbird-desktops.yml
-```
+Run `41213268502` measured the old pin, so its gate saw no `libcanberra`.
+With the new pin, `scripts/check-hummingbird-installability.py --arch x86_64`
+resolves the `tuna` set with zero blockers. dnf gives the same answer.
 
-Do not hand-edit the generated order. The measurement excludes packages that the
-target and consumed repositories supply. To complete publication, rebuild GNOME
-and COSMIC images. Check that the `.packages` artifact for each image lists both
-names. A test with virtio audio does not exercise the firmware for laptops.
+We used the pinned `bootc-os` base (`sha256:00006de2…`), with
+`tunaos-hummingbird` at priority 5 and utah at priority 4. In it, dnf
+resolves the full Tuna list of tunaOS. That transaction installs 527
+packages. `rpm-ostree`, `libcanberra` and `tuned` come from utah.
 
-The gap engine respects each consumed index's `serves` list. Utah supplies
-`alsa-firmware` to GNOME only. COSMIC cannot install from that repository, so its
-build order must include the ALSA source. The generated report records those scopes.
+This change moves the pin to the tunaOS pin and records a new x86_64
+baseline. The aarch64 baseline does not change, because utah has no
+aarch64 build. The new pin also adds three blockers outside Tuna:
+
+- `gnome`: `ppp`, which `NetworkManager-ppp` from the target needs.
+- `kde` and `niri`: `libIex-3_2.so.31` and `libOpenEXR-3_2.so.31`, which
+  `kf6-kimageformats` from utah needs.
+
+These blockers do not come from our packages. The baseline records them,
+and also each blocker that the new pin closes. A wave that adds a new
+blocker still fails the gate.
+
+This change does not regenerate the build order. A regeneration against
+the Rawhide of today adds `glibc`, `openssl`, `llvm` and `python3.15`.
+That drift is for the scheduled drift review, not for this change. The
+order keeps `rpm-ostree` and `libcanberra` as the fallback if utah drops
+them. Images prefer utah at priority 4.
+
+To publish Tuna Desktop beta.3, dispatch `publish-build-chain-rpms.yml`
+with `cells=hummingbird-x86_64` and `tiers=local-00`. That leg builds
+only `src/hummingbird/tuna-desktop`. Its buildroot uses the new utah pin,
+and its gate compares against the new baseline.
+
+## 13. Published to GHCR with ORAS, the utah-packages shape (2026-12-02)
+
+The owner directed on 2026-12-02: "we publish to ghcr oras not r2". The owner
+also said "utah-packages is successful, so we should follow its lead". The
+hummingbird-x86_64 cell therefore moves to the ORAS lane of
+`publish-build-chain-rpms.yml`. The image is
+`ghcr.io/tuna-os/tunaos-packages:hummingbird-x86_64`, pinned by digest, and
+tunaOS bind-mounts it as it does utah-packages.
+
+| Rule | Where |
+|---|---|
+| The image has two layers. `layers[0]` holds only `repository/repodata`. `layers[1]` holds the whole tree. This is the layer contract of utah-packages. | `oras_distribution.py prepare --metadata-layer` |
+| The repository holds one current build of each package, without debuginfo or debugsource. Each wave replaces the builds that it supersedes. | `select-current-rpms.py` |
+| The first image comes from a one-time seed. The seed is the R2 tree as served, plus one finished build, signed with cosign. It runs only when the cell has no tag. | `distribution=oras-bootstrap`, `bootstrap-oras-rpm-seed.sh` |
+| After the seed, each publish starts from a verified seed digest. A publish never falls back to R2. | `distribution=oras`, `publish-oras-rpm.sh` |
+
+Measured on 2026-11-14 on `hummingbird/20251124-x86_64`: 14,321 RPMs and 32 GB.
+The newest build of each (name, arch) without debug packages is 6,284 RPMs
+and 6.8 GB. That fits one layer under the 9 GB policy, so the tree layer is
+not split. The 32 GB tree did not fit: a `podman build` of it filled the
+runner disk (run 43641087208).
+
+The build stays in the build chain, on the 16-vCPU runs-on pool. One hosted
+leg built only 79 of the 209 packages in `layer-00` in 4.5 hours (run
+46895998535).
+
+## 14. Laptop audio firmware roots (#2064)
+
+GNOME and COSMIC require and install `alsa-sof-firmware` and `alsa-firmware`.
+Fedora ships these separately from `linux-firmware`; Rawhide does not provide
+the name `sof-firmware`. The component audit checks both names in each desktop's
+install list. Gap measurement respects each consumed index's `serves` list:
+a package supplied by Utah for GNOME does not satisfy a COSMIC root.
+
+Regenerate the runtime closure with the command above. After publishing the
+RPMs, rebuild both images and check each image's `.packages` artifact for both
+firmware packages. Virtio audio does not exercise laptop firmware.

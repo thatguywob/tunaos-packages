@@ -64,6 +64,7 @@ It also supports dependency workarounds that a generic recipe format does not ye
 | `scripts/build-chain.sh` | Shared local/CI RPM build engine |
 | `.github/workflows/` | Per-package, distributed, validation, signing, and publication workflows |
 | `manifests/hummingbird-desktops.yaml` | Fedora Hummingbird desktop RPM catalog |
+| `wolfi/` | Melange recipes for the apk packages of the Wolfi-based `wolffish` variant. See [wolfi/README.md](wolfi/README.md) |
 
 ## Adding or changing a package
 
@@ -88,8 +89,8 @@ pytest tests/
 ## Tideforge and cross-distro packaging
 
 Tideforge is a single-recipe abstraction for straightforward packages across
-RPM, DEB, and Pacman targets. [The package-factory contract](docs/PACKAGE_FACTORY.md)
-defines supported targets, the upstream-source policy, and the migration away
+RPM, DEB, and Pacman targets. The [contract for the package factory](docs/PACKAGE_FACTORY.md)
+defines the supported targets, the upstream-source policy, and the migration away
 from COPRs and PPAs.
 
 It must prove source, build, install, and runtime parity before it replaces any

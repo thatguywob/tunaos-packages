@@ -67,12 +67,30 @@ def test_the_publish_job_can_push_and_sign(publish):
 
 def test_the_image_is_built_from_the_synced_tree_after_the_sync_up(steps):
     oci = _step(steps, "Publish the family index as an OCI image")
-    assert "COPY repo /repository" in oci["run"], (
+    assert "bash scripts/publish-repo-oci-image.sh repo " in oci["run"], (
         "the image must carry repo/, the tree R2 now serves"
     )
-    assert "FROM scratch" in oci["run"], "data, not a runnable image"
-    assert _index(steps, "Sync up") < _index(steps, "Publish the family index as an OCI image"), (
-        "publish the image after the R2 sync-up, so digest and https name one index"
+    script = (ROOT / "scripts" / "publish-repo-oci-image.sh").read_text(encoding="utf-8")
+    assert "s,^${name},repository," in script, "the tree lands at /repository"
+    # FROM scratch: no base, so data, not a runnable image.
+    assert '"diff_ids":["sha256:%s","sha256:%s"]' in script
+
+
+def test_the_layer_is_written_once_not_through_container_storage(steps):
+    """Run 43641087208: `podman build` with COPY held repo/, the container
+    layer and the commit blob on one disk; the 32 GB hummingbird prefix
+    filled the runner. The layer must be one tar in an OCI layout, streamed
+    to the registry by skopeo."""
+    oci = _step(steps, "Publish the family index as an OCI image")
+    code = "\n".join(
+        line for line in oci["run"].splitlines() if not line.lstrip().startswith("#")
+    )
+    assert "COPY repo" not in code and " build " not in code and " push " not in code
+    script = (ROOT / "scripts" / "publish-repo-oci-image.sh").read_text(encoding="utf-8")
+    assert 'skopeo copy --authfile "${authfile}" --digestfile "${digestfile}"' in script
+    assert "application/vnd.oci.image.layer.v1.tar" in script
+    assert _index(steps, "Push the repo to GHCR") < _index(steps, "Publish the family index as an OCI image"), (
+        "publish the image after the served prefix is pushed, so digest and https name one index"
     )
 
 
@@ -93,18 +111,21 @@ def test_the_digest_is_what_consumers_are_told_to_pin(steps):
 
 def test_a_dry_run_publishes_nothing_in_either_channel(steps):
     for name in (
-        "Sync up",
         "Publish the family index as an OCI image",
         "Install cosign",
         "Sign the published image",
     ):
         assert _step(steps, name).get("if") == "${{ !inputs.dry_run }}", f"{name} runs on a dry run"
+    # The live origin is GHCR (docs/R2-GHCR-MIGRATION.md); its writer still
+    # needs a real run.
+    assert _step(steps, "Push the repo to GHCR").get("if") == "${{ !inputs.dry_run }}"
 
 
 def test_the_image_is_signed_by_digest(steps):
     sign = _step(steps, "Sign the published image")
     assert "cosign sign" in sign["run"]
-    assert "steps.oci.outputs.digest" in sign["run"]
+    assert sign["env"]["STEPS_OCI_OUTPUTS_DIGEST"] == "${{ steps.oci.outputs.digest }}"
+    assert '@${STEPS_OCI_OUTPUTS_DIGEST}"' in sign["run"]
     assert (
         _index(steps, "Publish the family index as an OCI image")
         < _index(steps, "Install cosign")
@@ -127,3 +148,66 @@ def test_the_factory_doc_says_what_the_image_is_for():
     assert "image-versions.yaml" in text
     # The live endpoint does not move: the doc must keep saying so.
     assert "not as the\nlive DNF/APT/Pacman endpoint" in text
+
+
+def test_the_image_leads_with_a_small_metadata_layer(tmp_path):
+    """The utah-packages contract (its publish-repository.yml): layers[0]
+    holds only repository/repodata, so a consumer can resolve against the
+    index without pulling the multi-GB RPM payload; layers[1] is the whole
+    tree, repodata repeated, so /repository bind-mounts whole."""
+    import hashlib
+    import json
+    import os
+    import shutil
+    import subprocess
+    import tarfile
+
+    if shutil.which("tar") is None:
+        pytest.skip("needs tar")
+    repo = tmp_path / "repo"
+    (repo / "repodata").mkdir(parents=True)
+    (repo / "repodata" / "repomd.xml").write_text("<repomd/>", encoding="utf-8")
+    (repo / "build-chain").mkdir()
+    (repo / "build-chain" / "a-1-1.x86_64.rpm").write_bytes(b"\0" * 4096)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    fake = bindir / "skopeo"
+    fake.write_text('#!/bin/sh\nprintf sha256:fake > "$5"\n', encoding="utf-8")
+    fake.chmod(0o755)
+    layout = tmp_path / "layout"
+    env = {**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}"}
+    subprocess.run(
+        ["bash", str(ROOT / "scripts" / "publish-repo-oci-image.sh"), str(repo),
+         "ghcr.io/example/x:t", str(tmp_path / "auth.json"), str(tmp_path / "digest"),
+         str(layout)],
+        check=True, env=env,
+    )
+    blobs = layout / "blobs" / "sha256"
+    index = json.loads((layout / "index.json").read_text(encoding="utf-8"))
+    manifest = json.loads((blobs / index["manifests"][0]["digest"][7:]).read_text(encoding="utf-8"))
+    config = json.loads((blobs / manifest["config"]["digest"][7:]).read_text(encoding="utf-8"))
+    layers = manifest["layers"]
+    assert len(layers) == 2
+    assert config["rootfs"]["diff_ids"] == [layer["digest"] for layer in layers]
+    names = []
+    for layer in layers:
+        data = (blobs / layer["digest"][7:]).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == layer["digest"][7:]
+        assert len(data) == layer["size"]
+        with tarfile.open(blobs / layer["digest"][7:]) as tar:
+            names.append({m.name for m in tar.getmembers() if m.isfile()})
+    assert names[0] == {"repository/repodata/repomd.xml"}
+    assert names[1] == {"repository/repodata/repomd.xml", "repository/build-chain/a-1-1.x86_64.rpm"}
+
+
+def test_an_index_without_repodata_is_refused(tmp_path):
+    import subprocess
+
+    (tmp_path / "repo").mkdir()
+    result = subprocess.run(
+        ["bash", str(ROOT / "scripts" / "publish-repo-oci-image.sh"), str(tmp_path / "repo"),
+         "ghcr.io/example/x:t", "a", "d", str(tmp_path / "layout")],
+        capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "repomd.xml is missing" in result.stderr

@@ -55,8 +55,9 @@ the asset and compares it with the published one.
 
 Commit the recipe change. Then let the factory build the `tideforge-tuna-desktop-*`
 cells: `arch-x86_64`, `fedora`, `rawhide`, `eln`, `el10` and `opensuse-tumbleweed`
-on `x86_64` and `aarch64`, `ubuntu` (resolute), `debian` (sid) and
-`trixie` on `amd64` and `arm64`, and `gentoo-amd64`.
+on `x86_64` and `aarch64`, `ubuntu` (resolute), `ubuntu-rolling` (the interim
+release of Ubuntu), `debian` (sid) and `trixie` on `amd64` and `arm64`,
+and `gentoo-amd64`.
 Each smoke runs every binary and checks `--version` against `want=`.
 
 ## Colour runtime dependency contract
@@ -69,7 +70,7 @@ dependency checks. These are hard runtime dependencies, including on
 minimal images that omit recommended packages.
 
 Native package identities are `colord` and `gnome-color-manager` on Arch,
-Fedora/Rawhide/ELN/EL10, Debian sid/trixie, Ubuntu resolute and Tumbleweed.
+Fedora/Rawhide/ELN/EL10, Debian sid/trixie, Ubuntu resolute and 26.10, and Tumbleweed.
 Gentoo uses `x11-misc/colord` and `gnome-extra/gnome-color-manager`.
 The source-backed package metadata is available from:
 
@@ -122,7 +123,8 @@ The `fedora`, `rawhide`, `eln`, `el10` and `opensuse-tumbleweed` build lists use
 by capability as dnf does). Fedora 44, Rawhide, ELN and Tumbleweed supply all
 dependencies. `rawhide` is its own target (buildroot `fedora:rawhide`, served
 at `rpm/rawhide/{arch}`) because `fedora` builds in a Fedora 44 root, whose
-packages cannot qualify bonito-rawhide.
+packages cannot qualify for bonito-rawhide.
+
 On `el10`, the factory supplies `gtk4-layer-shell-devel` from
 `packages/gtk4-layer-shell`. The build gets it from the published index of the
 target, so `publish-tideforge-rpms.yml` must publish that package for `el10`
@@ -148,8 +150,28 @@ The library goes in `/usr/lib/<multiarch>/tuna-desktop/`, and `patchelf` sets
 a RUNPATH on the binaries that link it. The toolchain is trixie's
 `rustc-web` 1.96, not its `rustc` 1.85. Publish with `distros: debian-trixie`.
 
-Ubuntu noble is not a factory target. It ships no gtk4-layer-shell, and its
-newest rustc is 1.91.
+`ubuntu-rolling` is the Ubuntu interim release that TunaOS stingray uses.
+Stingray follows `ubuntu:rolling`. Today that release is 26.10
+(`suites: [stonking]`, image `ubuntu:26.10`). The target uses the `ubuntu`
+lists without change. 26.10 has every build dependency, which includes rustc
+1.97 and gtk4-layer-shell 1.3.0.
+
+The name of the target is the track, not the release. Thus its repo
+`tideforge/ubuntu-rolling` and the TunaOS rollout
+record stay the same across interim releases. When the stingray base moves to
+the next release, change `suites` and `probe_image` of the target together.
+Also increase the `release` of this recipe. The flat repo keeps its pool, thus
+a new build must not use a version that the repo already serves. Publish with
+`distros: ubuntu-rolling`.
+
+`noble` is Ubuntu 24.04, the base of gurnard, and has no gtk4-layer-shell.
+Thus `packages/gtk4-layer-shell` publishes `libgtk4-layer-shell0`/`-dev`
+1.3.0 to the `ubuntu-noble` repository, and tuna-desktop links that system
+library. The `rustc` of noble is 1.75. The build uses the versioned
+`rustc-1.97`/`cargo-1.97` of Ubuntu: a build step puts
+`/usr/lib/rust-1.97/bin` first on `PATH`. Publish with
+`distros: ubuntu-noble`. The tuna-desktop build gets
+`libgtk4-layer-shell-dev` only from the served `ubuntu-noble` index.
 
 ## Gentoo target
 

@@ -1,6 +1,6 @@
 # Package build failures
 
-Candidates are not published supply. Keep failed attempts and check each
+Candidates do not form published supply. Keep failed tries and check each
 architecture against its native base before publication.
 
 ## Pinned factory runner exits 126
@@ -24,11 +24,11 @@ The Bats test executes the runner through `env`.
 [CI run 38073315753](https://github.com/tuna-os/tunaos-packages/actions/runs/38073315753)
 failed at this check.
 
-**CAUSE:** The workflow restored RPMs from an earlier attempt. A new attempt
-uses a new signing key; those RPMs are not authenticated inputs.
+**CAUSE:** The workflow restored RPMs from an earlier try. A new try
+uses a new key for signatures; those RPMs lack authentication as inputs.
 
-**FIX:** Initial Alma builds start with an empty repository. Resuming requires
-an authenticated immutable dependency snapshot. Keep the earlier artifacts.
+**FIX:** Initial Alma builds start with an empty repository. To resume, you need
+an authenticated snapshot of immutable dependencies. Keep the earlier artifacts.
 
 ## Kitten release package
 
@@ -48,7 +48,7 @@ reached the native repository and failed during bootstrap.
 satisfies the requested CPU baseline.
 
 **FIX:** Read `collection.json` and `verifier-result.json` in the CI evidence
-artifact. Repair the reported input or dependency; retain the failing gate.
+artifact. Repair the reported input or dependency; retain the failure gate.
 The public key, signed RPM bytes and compiler observation must survive failure.
 
 ## Mock bootstrap cannot read its candidate key
@@ -92,19 +92,20 @@ with expected tree digest
 but actual digest
 `b71256f1f4aaf8dc42af9e95b3843f3b70e3869366167c0a8ae90cf31e6e3107`.
 
-**Cause:** The retained failing archive inventories three directories as `0775`
-and its `built once\n` message as `0664`. Python's `tarfile` data filter clears
-group-write from the message, extracting it as `0644`; it also ignores archived
-directory permissions and instead uses the extraction process's umask. The
-inventory includes permissions, so a byte-identical payload can fail verification.
+**Cause:** The archive that failed has three directories listed as `0775` and its
+`built once\n` message as `0664`. The `tarfile` data filter of Python clears
+group-write from the message and extracts it as `0644`. The filter also ignores
+the permissions of archived directories and uses the umask of the extraction
+process. The inventory includes permissions, so a byte-identical payload can
+fail verification.
 
-**Fix:** Verification and carrier extraction share `extract_payload`, which
-retains ordinary `0777` permission bits after the data filter's path, link, file
-type and ownership checks. Creation and extraction reject setuid, setgid and
-sticky modes instead of silently normalizing them. The consumer regression
-explicitly stages `0775` directories and a `0664` file, tests a different verifier
-umask and read-only file permissions, and retains rejection coverage for unsafe
-archive members. Do not replace the expected digest or drop modes from the
+**Fix:** Verification and carrier extraction share `extract_payload`. It keeps
+the normal `0777` permission bits after the filter checks path, link, file
+type and ownership. Creation and extraction reject setuid, setgid and sticky
+modes; the regression test for the consumer
+stages `0775` directories and a `0664` file. It tests a different verifier umask
+and read-only files. It also keeps the tests for unsafe archive
+members. Do not replace the expected digest or drop modes from the
 inventory.
 
 ## Source archives after an upstream rename

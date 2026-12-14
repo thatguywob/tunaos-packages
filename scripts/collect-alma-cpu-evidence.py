@@ -41,21 +41,37 @@ MAX_PACKAGES = 256
 IDENTITY_FIELDS = ('name', 'epoch', 'version', 'release', 'architecture')
 QUERY = '%{NAME}\t%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\n'
 NATIVE_DBPATH = '/usr/lib/sysimage/rpm'
+# Freestanding: no libc. Ubuntu 26.04 runners install amd64v3 packages, so a
+# probe linked against the host's static libc already holds AVX2 code and
+# dies with SIGILL under the restricted CPU before it prints anything.
 CPUID_SOURCE = r'''#include <cpuid.h>
-#include <stdio.h>
-int main(void) {
+static long sys3(long n, long a, long b, long c) {
+ long r;
+ __asm__ volatile("syscall" : "=a"(r) : "a"(n), "D"(a), "S"(b), "d"(c)
+                  : "rcx", "r11", "memory");
+ return r;
+}
+static void put(const char *s) { long n = 0; while (s[n]) n++; sys3(1, 1, (long)s, n); }
+static void flag(const char *name, int value) { put(name); put(value ? "1" : "0"); }
+static int probe(void) {
  unsigned a,b,c,d; __cpuid(1,a,b,c,d);
  unsigned v1=(1u<<0)|(1u<<8)|(1u<<15)|(1u<<23)|(1u<<24)|(1u<<25)|(1u<<26);
  unsigned v2=(1u<<0)|(1u<<9)|(1u<<13)|(1u<<19)|(1u<<20)|(1u<<23);
- printf("v1=%d v2=%d avx=%d\n",(d&v1)==v1,(c&v2)==v2,!!(c&(1u<<28)));
+ flag("v1=",(d&v1)==v1); flag(" v2=",(c&v2)==v2); flag(" avx=",!!(c&(1u<<28))); put("\n");
  if((d&v1)!=v1 || (c&v2)!=v2 || (c&(1u<<28))) return 1;
  __cpuid(0x80000001,a,b,c,d);
- printf("lahf=%d longmode=%d\n",!!(c&1),!!(d&(1u<<29)));
+ flag("lahf=",!!(c&1)); flag(" longmode=",!!(d&(1u<<29))); put("\n");
  if(!(c&1) || !(d&(1u<<29))) return 2;
- __cpuid_count(7,0,a,b,c,d); printf("avx2=%d\n",!!(b&(1u<<5)));
+ __cpuid_count(7,0,a,b,c,d); flag("avx2=",!!(b&(1u<<5))); put("\n");
  return !!(b&(1u<<5));
 }
+__attribute__((force_align_arg_pointer, noreturn)) void _start(void) {
+ sys3(60, probe(), 0, 0);
+ for (;;) {}
+}
 '''
+CPUID_CFLAGS = ['-static', '-nostdlib', '-ffreestanding', '-fno-builtin', '-fno-stack-protector',
+                '-mgeneral-regs-only', '-march=x86-64', '-O1']
 AVX2_SOURCE = '.global _start\n.text\n_start:\n vpbroadcastd %xmm0, %ymm0\n mov $60,%eax\n xor %edi,%edi\n syscall\n'
 
 
@@ -130,7 +146,7 @@ class SameOriginRedirect(urllib.request.HTTPRedirectHandler):
 
 def validate_download_url(url):
     parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != 'https' or parsed.hostname not in ('repo.almalinux.org', 'kitten.repo.almalinux.org') or parsed.username or parsed.password or parsed.query or parsed.fragment:
+    if parsed.scheme != 'https' or parsed.hostname not in ('repo.almalinux.org', 'vault.almalinux.org', 'kitten.repo.almalinux.org') or parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise CollectionError('unapproved-native-url')
 
 
@@ -246,9 +262,43 @@ def timed_call(timings, phase, operation, *args):
 
 
 def repository_url(url):
-    if not re.fullmatch(r'https://(?:repo\.almalinux\.org/almalinux/10|kitten\.repo\.almalinux\.org/10-kitten)/(?:BaseOS|AppStream|CRB)/(?:x86_64_v2|aarch64)/os/', url):
+    # Stable AlmaLinux is accepted only by minor release (10.N). The floating
+    # /10/ alias drops the previous minor's NEVRAs on every point release, so it
+    # cannot bind a digest-pinned image's installed packages (issue #1027).
+    # A superseded minor moves to vault.almalinux.org/10.N/ (10.2 did when
+    # 10.3 shipped on 2026-12-05), so that tree binds the same minor.
+    if not re.fullmatch(r'https://(?:repo\.almalinux\.org/almalinux/10\.[0-9]+|vault\.almalinux\.org/10\.[0-9]+|kitten\.repo\.almalinux\.org/10-kitten)/(?:BaseOS|AppStream|CRB)/(?:x86_64_v2|aarch64)/os/', url):
         raise CollectionError('unapproved-native-repository')
     return url
+
+
+def bind_release_repository(release_root, urls):
+    """Return the tree every repository URL is under: the release root, or
+    the vault copy of the same minor once AlmaLinux supersedes it."""
+    vault_root = re.sub(r'^https://repo\.almalinux\.org/almalinux/',
+                        'https://vault.almalinux.org/', release_root)
+    for candidate in dict.fromkeys((release_root, vault_root)):
+        if urls and all(url.startswith(candidate) for url in urls):
+            return candidate
+    raise CollectionError('repository-release-mismatch')
+
+
+def release_repository_root(root):
+    """Select the one vendor tree that retains the measured consumer's release.
+
+    The consumer's own system-release package names it, so the tree moves with
+    the pinned image digest rather than with the vendor's floating alias.
+    """
+    release = native_identity(checked(native_rpm_command(
+        root, ['-q', '--whatprovides', 'system-release', '--qf', QUERY]))['stdout'])
+    version = release['version']
+    if not re.fullmatch(r'10\.[0-9]+', version):
+        raise CollectionError('unsupported-native-release')
+    if release['name'] == 'almalinux-kitten-release':
+        return 'https://kitten.repo.almalinux.org/10-kitten/'
+    if release['name'] == 'almalinux-release':
+        return 'https://repo.almalinux.org/almalinux/' + version + '/'
+    raise CollectionError('unsupported-native-release')
 
 
 def relative_url(base, path):
@@ -379,7 +429,9 @@ def verify_signature(rpm, key, fingerprint, directory):
     result = checked(['rpm', '--dbpath', str(db.resolve()), '-Kv', str(rpm)])
     text = result['stdout'] + result['stderr']
     if (re.search(r'NOT OK|NOKEY|NOTTRUSTED', text) or
-            not re.search(r'Signature.*key ID ' + fingerprint[-8:].lower() + r': OK', text, re.I) or
+            # RPM 4 prints "key ID <last 8>"; RPM 6 prints "key fingerprint: <all 40>".
+            not re.search(r'Signature.*(?:key ID ' + fingerprint[-8:].lower() +
+                          r'|key fingerprint: ' + fingerprint.lower() + r'): OK', text, re.I) or
             'Payload SHA256 digest: OK' not in text):
         raise CollectionError('unverified-rpm-signature')
     return {'fingerprint': actual, 'keyDigest': digest(bounded_file(key)),
@@ -458,9 +510,9 @@ def restricted_evtest(cpu, artifacts, payloads, output):
     (directory / 'evtest').chmod(0o755)
     (directory / 'cpuid.c').write_text(CPUID_SOURCE)
     (directory / 'avx2.S').write_text(AVX2_SOURCE)
-    checked(['gcc', '-static', '-march=x86-64', '-o', str(directory / 'cpuid'), str(directory / 'cpuid.c')])
+    checked(['gcc', *CPUID_CFLAGS, '-o', str(directory / 'cpuid'), str(directory / 'cpuid.c')])
     checked(['gcc', '-nostdlib', '-static', '-o', str(directory / 'avx2'), str(directory / 'avx2.S')])
-    runner = Path('/usr/bin/qemu-x86_64-static')
+    runner = qemu_x86_64_runner()
     runner_digest = digest(bounded_file(runner))
     prefix = [str(runner), '-cpu', 'Nehalem-v1']
     positive = checked(prefix + [str(directory / 'cpuid')])
@@ -483,6 +535,19 @@ def restricted_evtest(cpu, artifacts, payloads, output):
     artifact['execution'] = {'artifactDigest': artifact['digest'], 'baseline': 'x86-64-v2',
                              'runnerDigest': runner_digest, 'evidenceDigest': evidence_digest,
                              'exitCode': 0, 'elfDigests': [digest(body)]}
+
+
+# Ubuntu 26.04 drops the qemu-user-static package: qemu-user ships a
+# static-pie /usr/bin/qemu-x86_64 instead. Older images still ship the
+# -static name. The runner digest records which binary ran.
+QEMU_X86_64_RUNNERS = (Path('/usr/bin/qemu-x86_64-static'), Path('/usr/bin/qemu-x86_64'))
+
+
+def qemu_x86_64_runner():
+    for candidate in QEMU_X86_64_RUNNERS:
+        if candidate.is_file():
+            return candidate
+    raise CollectionError('qemu-x86_64-runner-missing')
 
 
 def collect(args, cpu):
@@ -554,6 +619,8 @@ def collect(args, cpu):
         native_arch = 'x86_64_v2' if args.baseline == 'x86-64-v2' else 'aarch64'
         if any('/' + native_arch + '/os/' not in repository_url(url) for url in args.repository):
             raise CollectionError('repository-architecture-baseline-mismatch')
+        observation['nativeReleaseRepository'] = bind_release_repository(
+            release_repository_root(root), args.repository)
         repositories = [timed_call(timings, 'input-acquisition', Repository, url,
                                    output / ('repository-' + str(i)), cache_dir)
                         for i, url in enumerate(args.repository)]

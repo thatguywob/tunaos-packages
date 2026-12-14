@@ -28,6 +28,8 @@ on:
       - '**.mdx'
       - .ste-budget
       - .github/workflows/ste.yml
+      # wolfi/ prose is checked by hand against STE; its pull requests must not wait on this.
+      - '!wolfi/**'
   push:
     branches: [main]
     paths:
@@ -35,6 +37,8 @@ on:
       - '**.mdx'
       - .ste-budget
       - .github/workflows/ste.yml
+      # wolfi/ prose is checked by hand against STE; its pull requests must not wait on this.
+      - '!wolfi/**'
   workflow_dispatch:
 
 concurrency:
@@ -43,4 +47,4 @@ concurrency:
 
 jobs:
   ste:
-    uses: tuna-os/.github/.github/workflows/ste-lint.yml@main
+    uses: tuna-os/.github/.github/workflows/ste-lint.yml@4078f531ac74703f203bde835ef6c25e9321b97b  # main  # zizmor: ignore[ref-version-mismatch] pinned to a reviewed main commit; Renovate bumps the digest, so main may be ahead

@@ -1,11 +1,13 @@
-# Publish Tideforge-built debs to the R2-backed apt repos (tunaOS#964).
+# Publish Tideforge-built debs to the apt repos at repo.tunaos.org (tunaOS#964).
 #
 # The deb half of what build.yml does for el10 RPMs. Design agreed on the
-# issue: flat apt repositories per distro at r2:bluefin/tideforge/<distro>/,
-# served as https://repo.tunaos.org/tideforge/<distro>/, with Packages.gz,
+# issue: flat apt repositories per distro at tideforge/<distro>/ (stored in
+# GHCR where workers/wrangler.toml's GHCR_ROUTES names it), served as
+# https://repo.tunaos.org/tideforge/<distro>/, with Packages.gz,
 # an apt-ftparchive Release, and a GPG-clearsigned InRelease. grouper
-# consumes the ubuntu repo, flounder-sid the debian-sid one — with ZERO
-# third-party repos, which the verify job asserts on every publish.
+# consumes the ubuntu repo, stingray the ubuntu-rolling one, flounder-sid the
+# debian-sid one — with ZERO third-party repos, which the verify job asserts
+# on every publish.
 #
 # Dispatch-only. Publishing is a deliberate act, not a side effect of a
 # merge; the gate cells prove PRs, this workflow ships what main has.
@@ -24,19 +26,31 @@ on:
         default: cpptrace-devel,pop-icon-theme,cosmic-randr,cosmic-panel,cosmic-icon-theme
         required: true
       distros:
-        description: Comma-separated distro labels (ubuntu, debian-sid, debian-trixie)
+        description: Comma-separated distro labels (ubuntu, ubuntu-rolling, debian-sid, debian-trixie, ubuntu-noble)
         default: ubuntu,debian-sid
         required: true
       arches:
         description: Comma-separated arches; empty means every arch the target declares
         default: ''
         required: false
-
-env:
-  R2_BUCKET: bluefin
+      verify_run_id:
+        description: >-
+          Verify only: the id of an earlier run of this workflow that already
+          published the wave. Skips build and publish, and verifies the served
+          debs against that run's build provenance. Pass the same packages,
+          distros and arches it used. Empty means build, publish and verify.
+        default: ''
+        required: false
 
 permissions:
   contents: read
+
+concurrency:
+  # SHARED with the other publishers: each replaces a served prefix with its
+  # local tree, so the destination matches the source, and two running at
+  # once can delete each other's packages (#124 / INCIDENT-repo-wipe-gnome).
+  group: publish-rpms
+  cancel-in-progress: false
 
 jobs:
   # Derive the matrix instead of hand-listing it (#479). A literal `include:`
@@ -53,43 +67,62 @@ jobs:
       distros: ${{ steps.plan.outputs.distros }}
       arches: ${{ steps.plan.outputs.arches }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.15'
       - run: pip install pyyaml==6.0.3
       - id: plan
+        # Inputs go through env, never into the script text: an input with a
+        # quote in it must stay a value, not become shell. See #659.
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          DISTROS: ${{ inputs.distros }}
+          ARCHES: ${{ inputs.arches }}
+          VERIFY_RUN_ID: ${{ inputs.verify_run_id }}
         run: |
           set -euo pipefail
+          [[ -z "$VERIFY_RUN_ID" || "$VERIFY_RUN_ID" =~ ^[0-9]+$ ]] || {
+            echo "::error::verify_run_id must be a workflow run id, got: $VERIFY_RUN_ID"
+            exit 1
+          }
           python3 scripts/plan-deb-publish.py \
-            --packages '${{ inputs.packages }}' \
-            --distros '${{ inputs.distros }}' \
-            --arches '${{ inputs.arches }}' \
+            --packages "$PACKAGES" \
+            --distros "$DISTROS" \
+            --arches "$ARCHES" \
             --github-output "$GITHUB_OUTPUT"
 
   build:
     needs: plan
+    # A verify-only dispatch must not rebuild: a cache miss would produce new
+    # bytes under an already-served version.
+    if: inputs.verify_run_id == ''
     name: ${{ matrix.package }} (${{ matrix.distro }}, ${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           # The action key derives SOURCE_DATE_EPOCH from the recipe
           # directory's last author date, which a shallow clone cannot answer.
           fetch-depth: 0
-      - uses: actions/setup-python@v7
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.15'
       - run: pip install pyyaml
       - name: Restore the content-addressed source cache
-        uses: ./.github/actions/tideforge-source-cache
+        uses: $/.github/actions/tideforge-source-cache
         with:
           recipe: packages/${{ matrix.package }}/package.yaml
       - name: Pull the build image, retrying transient registry failures
-        run: scripts/pull-container-image.sh "${{ matrix.image }}"
+        env:
+          MATRIX_IMAGE: ${{ matrix.image }}
+        run: scripts/pull-container-image.sh "${MATRIX_IMAGE}"
       - name: Restore the gated build, or build it if there is none
         # Replaces an inline render/assemble/dpkg-buildpackage/lint sequence
         # that diverged from the gate in three ways at once (#481):
@@ -109,7 +142,7 @@ jobs:
         #                     (#476), so a deb whose Build-Depends name another
         #                     factory package builds in the gate and could not
         #                     build here.
-        uses: ./.github/actions/tideforge-cached-cell
+        uses: $/.github/actions/tideforge-cached-cell
         with:
           cell-id: ${{ matrix.cell_id }}
           package: ${{ matrix.package }}
@@ -118,7 +151,7 @@ jobs:
           format: deb
           architecture: ${{ matrix.arch }}
           image: ${{ matrix.image }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         with:
           # The arch is part of the NAME, not just the contents: without it the
           # two arches collide on one artifact. The publish job globs
@@ -129,12 +162,12 @@ jobs:
           name: publish-deb-${{ matrix.distro }}-${{ matrix.package }}-${{ matrix.arch }}
           path: .factory/${{ matrix.cell_id }}/artifacts/*.deb
           # A build that produced nothing must fail here rather than upload an
-          # empty artifact: the publish job downloads the pool and `rclone
-          # sync`s it, and sync makes the destination match the source (#124).
+          # empty artifact: the publish job downloads the pool and pushes
+          # it, and the push makes the destination match the source (#124).
           if-no-files-found: error
           retention-days: 1
       - name: Retain the verified build identity
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: publish-deb-provenance-${{ matrix.distro }}-${{ matrix.package }}-${{ matrix.arch }}
           path: |
@@ -145,72 +178,72 @@ jobs:
 
   publish:
     needs: [plan, build]
+    if: inputs.verify_run_id == '' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      # packages: write to pull/push a GHCR-routed prefix; id-token: write
+      # for cosign's keyless signature over the pushed digest.
+      packages: write
+      id-token: write
     runs-on: ubuntu-latest
     strategy:
-      # Serial, not parallel: the iterations sync against the same bucket
-      # prefix family and rclone config; one at a time keeps the failure
-      # story readable.
+      # Serial, not parallel: the iterations publish into the same prefix
+      # family; one at a time keeps the failure story readable.
       max-parallel: 1
       # Only the distros this wave actually built. Hard-coding both meant a
-      # narrowed wave would rclone sync an EMPTY tree over the other one's
+      # narrowed wave would push an EMPTY tree over the other one's
       # live repository -- the #124 repo-wipe shape.
       matrix:
         distro: ${{ fromJSON(needs.plan.outputs.distros) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # docs/R2-GHCR-MIGRATION.md: workers/wrangler.toml routes every package
+      # prefix to a GHCR artifact, and that artifact is the repository. Read
+      # it and write it there, so the publisher and repo.tunaos.org always
+      # agree on one origin. A prefix with no route fails closed.
+      - name: Find where this prefix is served
+        id: where
+        env:
+          MATRIX_DISTRO: ${{ matrix.distro }}
+        run: |
+          set -euo pipefail
+          ghcr=$(python3 scripts/ghcr_repo_mirror.py route --prefix "tideforge/${MATRIX_DISTRO}")
+          if [ -z "$ghcr" ]; then
+            echo "::error::tideforge/${MATRIX_DISTRO} is not in GHCR_ROUTES; add a route in workers/wrangler.toml before publishing"
+            exit 1
+          fi
+          echo "ghcr=${ghcr}" >> "$GITHUB_OUTPUT"
+          echo "tideforge/${MATRIX_DISTRO}/ is served from ghcr.io/${ghcr}"
       - name: Install tooling
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q apt-utils gpg gpgconf
-          curl -fsSL https://rclone.org/install.sh | sudo bash
       - name: Import GPG key
         id: import-gpg
-        uses: crazy-max/ghaction-import-gpg@v7
+        uses: crazy-max/ghaction-import-gpg@v7.0.0
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.GPG_PASSPHRASE }}
-      - name: Configure rclone for R2
+      - uses: $/.github/actions/install-oras
+      - uses: sigstore/cosign-installer@v4.1.4
+      # Fail closed: a routed prefix with no artifact stops the job here,
+      # before anything could publish a tree that lost its old packages.
+      # NOT `|| true` (#519): the push later in this job makes the prefix
+      # MATCH repo/, so anything that failed to come down here would be
+      # DELETED there. Same shape as #124 / INCIDENT-repo-wipe-gnome.
+      - name: Pull the existing repo from GHCR
         env:
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-        run: |
-          mkdir -p ~/.config/rclone
-          umask 077
-          cat > ~/.config/rclone/rclone.conf << EOF
-          [r2]
-          type = s3
-          provider = Cloudflare
-          access_key_id = ${R2_ACCESS_KEY_ID}
-          secret_access_key = ${R2_SECRET_ACCESS_KEY}
-          endpoint = ${R2_ENDPOINT}
-          EOF
-      - name: Sync down the existing repo
+          GITHUB_TOKEN: ${{ github.token }}
+          GHCR_REF: ${{ steps.where.outputs.ghcr }}
         run: |
           set -euo pipefail
-          mkdir -p repo
-          # NOT `|| true`. The sync-up later in this job makes the bucket MATCH
-          # repo/, so any object that failed to come down here is DELETED from
-          # the bucket there. Swallowing a partial sync-down is precisely how
-          # repo/10/x86_64 lost ~160 served package names between 2026-08-20
-          # and 2026-08-25 (#519), which shipped a hummingbird:gnome image
-          # containing no GNOME. Same shape as #124 / INCIDENT-repo-wipe-gnome.
-          #
-          # rclone exit 3 is "directory not found" -- the legitimate
-          # first-publish case for a new prefix. Every other non-zero status is
-          # a real failure and must stop the job BEFORE the destructive
-          # sync-up, not after.
-          set +e
-          rclone sync "r2:${R2_BUCKET}/tideforge/${{ matrix.distro }}/" repo/
-          _sync_rc=$?
-          set -e
-          if ((_sync_rc == 3)); then
-            echo "::notice::no existing objects at tideforge/${{ matrix.distro }} — treating as first publish"
-          elif ((_sync_rc != 0)); then
-            echo "::error::sync-down of tideforge/${{ matrix.distro }} failed (rclone rc=${_sync_rc}); refusing to continue — the sync-up in this job would DELETE every object that failed to come down"
-            exit 1
-          fi
-      - uses: actions/download-artifact@v8
+          echo "${GITHUB_TOKEN}" | oras login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          python3 scripts/ghcr_repo_mirror.py pull --destination repo \
+            --repository "${GHCR_REF%:*}" --tag "${GHCR_REF##*:}"
+          echo "pulled $(find repo -name '*.deb' | wc -l) deb(s) from ghcr.io/${GHCR_REF}"
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: publish-deb-${{ matrix.distro }}-*
           path: repo/pool
@@ -220,12 +253,12 @@ jobs:
           set -euo pipefail
           cd repo
           count=$(find pool -name '*.deb' | wc -l)
-          # The #124 lesson: never sync an empty tree over a published repo.
+          # The #124 lesson: never push an empty tree over a published repo.
           if [ "$count" -eq 0 ]; then
             echo "ERROR: no debs staged; refusing to publish an empty repo" >&2
             exit 1
           fi
-          # NEVER BREAK RDEPS, the deb leg: the synced-down Packages IS the
+          # NEVER BREAK RDEPS, the deb leg: the pulled-down Packages IS the
           # served dependency state. Keep it, regenerate, and refuse the
           # publish if anything the old index resolved no longer resolves
           # (scripts/check-index-regression.py; differential, so deps
@@ -235,15 +268,36 @@ jobs:
           python3 ../scripts/check-index-regression.py --format deb \
             --old Packages.old --new Packages
           rm -f Packages.old
-          gzip -9kf Packages
-          apt-ftparchive release . > Release
-          gpg --batch --yes -u "${{ steps.import-gpg.outputs.keyid }}" --clearsign -o InRelease Release
-          gpg --batch --yes -u "${{ steps.import-gpg.outputs.keyid }}" -abs -o Release.gpg Release
-          gpg --batch --yes --export "${{ steps.import-gpg.outputs.keyid }}" > tideforge.gpg
-      - name: Sync up
+          # -n: no name/mtime in the gzip header, so identical Packages gives
+          # identical Packages.gz and the Release hashes stay stable (#943).
+          gzip -9nkf Packages
+          apt-ftparchive release . > Release.new
+          # Preserve the verified Release/InRelease/Release.gpg when nothing
+          # but the Date changed; renew on changed indexes, staleness,
+          # expiry, bad or foreign signatures, or key rotation.
+          python3 ../scripts/deb-index-sign.py --repo . \
+            --candidate-release Release.new --pubkey ../public.gpg \
+            --keyid "${STEPS_IMPORT_GPG_OUTPUTS_KEYID}"
+          rm -f Release.new
+          gpg --batch --yes --export "${STEPS_IMPORT_GPG_OUTPUTS_KEYID}" > tideforge.gpg
+        env:
+          STEPS_IMPORT_GPG_OUTPUTS_KEYID: ${{ steps.import-gpg.outputs.keyid }}
+      - name: Push the repo to GHCR
+        env:
+          COSIGN_YES: "true"
+          GITHUB_TOKEN: ${{ github.token }}
+          GHCR_REF: ${{ steps.where.outputs.ghcr }}
         run: |
           set -euo pipefail
-          rclone sync repo/ "r2:${R2_BUCKET}/tideforge/${{ matrix.distro }}/"
+          repository="${GHCR_REF%:*}"
+          echo "${GITHUB_TOKEN}" | oras login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          echo "${GITHUB_TOKEN}" | cosign login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          digest=$(python3 scripts/ghcr_repo_mirror.py push --tree repo \
+            --repository "$repository" --tag "${GHCR_REF##*:}")
+          cosign sign "ghcr.io/${repository}@${digest}"
+          python3 scripts/ghcr_repo_mirror.py verify --tree repo \
+            --repository "$repository" --digest "$digest"
+          echo "### repo.tunaos.org origin updated: ghcr.io/${repository}@${digest}" >> "$GITHUB_STEP_SUMMARY"
 
   # The anti-#179 job: exists from the FIRST publish, so a repo that was
   # never actually published can never sit behind a green workflow. Installs
@@ -254,6 +308,17 @@ jobs:
   # not carry it (debian-trixie's first publish).
   verify:
     needs: [plan, publish]
+    # A verify-only dispatch (verify_run_id) skips build and publish and checks
+    # what that earlier run already serves, against ITS build provenance. The
+    # receipt still requires that provenance to match the recipe at this run's
+    # revision, so it only passes while the served build is current.
+    if: >-
+      !cancelled() && needs.plan.result == 'success'
+      && (inputs.verify_run_id != '' || needs.publish.result == 'success')
+    permissions:
+      contents: read
+      # download-artifact from another run (verify_run_id).
+      actions: read
     # Both arches, for the reason this job exists at all: publishing an
     # architecture nothing ever installs is exactly the #179 shape -- a repo
     # sitting behind a green workflow that no one has actually resolved
@@ -264,17 +329,22 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.verify_matrix) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v7
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.15'
       - run: pip install pyyaml==6.0.3
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: publish-deb-provenance-${{ matrix.distro }}-*
           path: build-provenance
+          # The token only for another run; without one the action reads
+          # this run's artifacts.
+          run-id: ${{ inputs.verify_run_id || github.run_id }}
+          github-token: ${{ inputs.verify_run_id != '' && github.token || '' }}
       - name: Install from the published repo with no third-party sources
         env:
           # The wave's binary package names for this distro, from the plan
@@ -283,14 +353,19 @@ jobs:
           URL: https://repo.tunaos.org/tideforge/${{ matrix.distro }}/
           EVIDENCE_DIR: /evidence
           KEYRING: /keys/tunaos-public.gpg
+          MATRIX_IMAGE: ${{ matrix.image }}
         run: |
           set -euo pipefail
           mkdir -p evidence
+          # public.gpg is ASCII-armored. apt's signed-by ignores an armored
+          # file named .gpg ("unsupported filetype"), and gpg --keyring
+          # cannot read it either, so mount a binary keyring (#951).
+          gpg --dearmor < public.gpg > "$RUNNER_TEMP/tunaos-public.gpg"
           docker run --rm --env PACKAGES --env URL --env EVIDENCE_DIR --env KEYRING \
             --volume "$PWD/scripts:/scripts:ro" \
-            --volume "$PWD/public.gpg:/keys/tunaos-public.gpg:ro" \
+            --volume "$RUNNER_TEMP/tunaos-public.gpg:/keys/tunaos-public.gpg:ro" \
             --volume "$PWD/evidence:/evidence" \
-            '${{ matrix.image }}' bash /scripts/deb-verify-published.sh
+            "${MATRIX_IMAGE}" bash /scripts/deb-verify-published.sh
       - name: Bind Tuna Desktop served bytes to the verified build
         env:
           PACKAGE: tuna-desktop
@@ -322,7 +397,7 @@ jobs:
             --output evidence/tuna-desktop-verdict.json
       - name: Retain the Debian publication receipt
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: tuna-desktop-publication-${{ matrix.distro }}-${{ matrix.arch }}
           path: evidence/

@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: [".github/workflows/**"]
   push:
-    branches: [main, dev, prod]
+    branches: [main]
     paths: [".github/workflows/**"]
   merge_group:
   workflow_dispatch:
@@ -14,13 +14,15 @@ permissions:
 
 concurrency:
   group: workflow-lint-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   actionlint:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Validate GitHub Actions workflows
         # Existing repositories own their shellcheck policy separately. This
         # keeps actionlint focused on workflow syntax and expressions.

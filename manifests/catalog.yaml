@@ -54,45 +54,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: NetworkManager-openconnect
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: NetworkManager-openconnect
-    upstream:
-      distgit: NetworkManager-openconnect
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: NetworkManager-openvpn
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: NetworkManager-openvpn
-    upstream:
-      distgit: NetworkManager-openvpn
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: NetworkManager-ssh
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: NetworkManager-ssh
-    upstream:
-      distgit: NetworkManager-ssh
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: PackageKit-Qt
     family: hummingbird-desktops
     packaging:
@@ -141,19 +102,6 @@ packages:
         distgit: Thunar
     upstream:
       distgit: Thunar
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: abseil-cpp
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: abseil-cpp
-    upstream:
-      distgit: abseil-cpp
     targets:
       - hummingbird
     membership: runtime
@@ -2600,6 +2548,19 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: double-conversion
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: double-conversion
+    upstream:
+      distgit: double-conversion
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
   - name: editorconfig
     family: hummingbird-desktops
     packaging:
@@ -2613,6 +2574,20 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: elementary-default-settings
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/elementary-default-settings
+    upstream:
+      version: 8.1.1
+      source: https://github.com/elementary/default-settings/archive/refs/tags/8.1.1.tar.gz
+      sha256: cdfc8f21bd30544853f4af48ccf68f56b1271efcba8f34ea103665c8b593192e
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
   - name: enchant2
     family: hummingbird-desktops
     packaging:
@@ -2992,19 +2967,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: freerdp
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: freerdp
-    upstream:
-      distgit: freerdp
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: fribidi
     family: hummingbird-desktops
     packaging:
@@ -3083,6 +3045,20 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: gala
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/gala
+    upstream:
+      version: 8.6.2
+      source: https://github.com/elementary/gala/archive/refs/tags/8.6.2.tar.gz
+      sha256: 3d2234b91ccba0c9676f8a9d8cb186956f9e934578c16dd0f5375a0423ef8bed
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
   - name: game-music-emu
     family: hummingbird-desktops
     packaging:
@@ -3102,8 +3078,8 @@ packages:
       rpm:
         native: src/xfce-wayland/garcon
     upstream:
-      version: 4.20.0
-      source: https://archive.xfce.org/src/xfce/garcon/4.20/garcon-%{version}.tar.bz2
+      version: 4.21.0
+      source: https://archive.xfce.org/src/xfce/garcon/4.21/garcon-%{version}.tar.xz
       spec: src/xfce-wayland/garcon/garcon.spec
     targets:
       - hummingbird
@@ -3117,8 +3093,8 @@ packages:
       rpm:
         native: src/xfce-wayland/garcon
     upstream:
-      version: 4.20.0
-      source: https://archive.xfce.org/src/xfce/garcon/4.20/garcon-%{version}.tar.bz2
+      version: 4.21.0
+      source: https://archive.xfce.org/src/xfce/garcon/4.21/garcon-%{version}.tar.xz
       spec: src/xfce-wayland/garcon/garcon.spec
     targets:
       - alma10
@@ -3469,6 +3445,19 @@ packages:
     membership: runtime
     referenced_by:
       - manifests/target-queues/gnome.yaml
+  - name: glibc
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: glibc
+    upstream:
+      distgit: glibc
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
   - name: glibmm2.4
     family: hummingbird-desktops
     packaging:
@@ -3559,19 +3548,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: gnome-backgrounds
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: gnome-backgrounds
-    upstream:
-      distgit: gnome-backgrounds
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: gnome-bluetooth
     family: hummingbird-desktops
     packaging:
@@ -3579,32 +3555,6 @@ packages:
         distgit: gnome-bluetooth
     upstream:
       distgit: gnome-bluetooth
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: gnome-browser-connector
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: gnome-browser-connector
-    upstream:
-      distgit: gnome-browser-connector
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: gnome-color-manager
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: gnome-color-manager
-    upstream:
-      distgit: gnome-color-manager
     targets:
       - hummingbird
     membership: runtime
@@ -3709,19 +3659,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: gnome-disk-utility
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: gnome-disk-utility
-    upstream:
-      distgit: gnome-disk-utility
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: gnome-icon-theme
     family: hummingbird-desktops
     packaging:
@@ -3769,21 +3706,6 @@ packages:
     referenced_by:
       - build-order-gnome51.yml
       - manifests/package-builds.yaml
-  - name: gnome-initial-setup
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        native: src/gnome-51/gnome-initial-setup
-    upstream:
-      version: '51.0'
-      source: https://download.gnome.org/sources/%{name}/%{major_version}/%{name}-%{tarball_version}.tar.xz
-      spec: src/gnome-51/gnome-initial-setup/gnome-initial-setup.spec
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: gnome-keyring
     family: hummingbird-desktops
     packaging:
@@ -3791,19 +3713,6 @@ packages:
         distgit: gnome-keyring
     upstream:
       distgit: gnome-keyring
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: gnome-menus
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: gnome-menus
-    upstream:
-      distgit: gnome-menus
     targets:
       - hummingbird
     membership: runtime
@@ -3832,19 +3741,6 @@ packages:
         distgit: gnome-ponytail-daemon
     upstream:
       distgit: gnome-ponytail-daemon
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: gnome-remote-desktop
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: gnome-remote-desktop
-    upstream:
-      distgit: gnome-remote-desktop
     targets:
       - hummingbird
     membership: runtime
@@ -4044,19 +3940,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: gnome-system-monitor
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: gnome-system-monitor
-    upstream:
-      distgit: gnome-system-monitor
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: gnome-tweaks
     family: hummingbird-desktops
     packaging:
@@ -4064,34 +3947,6 @@ packages:
         distgit: gnome-tweaks
     upstream:
       distgit: gnome-tweaks
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: gnome-user-docs
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: gnome-user-docs
-    upstream:
-      distgit: gnome-user-docs
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: gnome-user-share
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        native: src/deps/gnome-user-share
-    upstream:
-      version: '48.1'
-      source: https://download.gnome.org/sources/%{name}/48/%{name}-%{tarball_version}.tar.xz
-      spec: src/deps/gnome-user-share/gnome-user-share.spec
     targets:
       - hummingbird
     membership: runtime
@@ -4224,6 +4079,19 @@ packages:
         distgit: gpsd
     upstream:
       distgit: gpsd
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
+  - name: granite
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: granite
+    upstream:
+      distgit: granite
     targets:
       - hummingbird
     membership: runtime
@@ -4683,6 +4551,8 @@ packages:
     packaging:
       rpm:
         tideforge: packages/gtk4-layer-shell
+      deb:
+        tideforge: packages/gtk4-layer-shell
     upstream:
       version: 1.3.0
       source: https://github.com/wmww/gtk4-layer-shell/archive/refs/tags/v1.3.0.tar.gz
@@ -4691,6 +4561,7 @@ packages:
       - alma10
       - alma10-kitten
       - el10
+      - noble
     membership: runtime
     referenced_by:
       - .github/workflows/package-factory.yml
@@ -4945,19 +4816,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: hplip
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: hplip
-    upstream:
-      distgit: hplip
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: hunspell
     family: hummingbird-desktops
     packaging:
@@ -5161,19 +5019,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: inih
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: inih
-    upstream:
-      distgit: inih
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: iniparser
     family: hummingbird-desktops
     packaging:
@@ -5288,6 +5133,328 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: io.elementary.applications-menu
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.applications-menu
+    upstream:
+      version: 8.0.4+git20260813.6729fcd
+      source: https://github.com/elementary/applications-menu/archive/6729fcd2f8efa8688742221fb2fe9350d52ee946.tar.gz
+      sha256: c0ca976cb4393ccb060bbd88dc37115bb5e9fddfa4f27810a87f83fa5a9d7fdb
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.bluetooth-daemon
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.bluetooth-daemon
+    upstream:
+      version: 1.1.0
+      source: https://github.com/elementary/bluetooth-daemon/archive/refs/tags/1.1.0.tar.gz
+      sha256: d9884ecd92821747f278940b903910ab2e7bcdcbcc364570b19a514149c73906
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.dock
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.dock
+    upstream:
+      version: 8.3.3
+      source: https://github.com/elementary/dock/archive/refs/tags/8.3.3.tar.gz
+      sha256: e397d49110a91ef352e17c78b423aa966b8b12ea67c60765eea540abcd8c5cd5
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.greeter
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.greeter
+    upstream:
+      version: 8.1.2+git20261122.824e755
+      source: https://github.com/elementary/greeter/archive/824e7553d29a7437df18888f64446b86725e7728.tar.gz
+      sha256: 6010ec52f0c696f933efb7a9974e42ee0cf1d0d9820378f872aa03466887ddbc
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.initial-setup
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.initial-setup
+    upstream:
+      version: 8.0.1
+      source: https://github.com/elementary/initial-setup/archive/refs/tags/8.0.1.tar.gz
+      sha256: c380bafb4415ff0b04b892f3a3eb74c9c4c629c650debceaae553ed2f71b458d
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.notifications
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.notifications
+    upstream:
+      version: 8.1.2
+      source: https://github.com/elementary/notifications/archive/refs/tags/8.1.2.tar.gz
+      sha256: 8d837736ba545e51e2bf4694020c5c7d948fead98d55835d2bfc9d82cffadd59
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.panel.bluetooth
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.panel.bluetooth
+    upstream:
+      version: 8.0.0+git20260822.daedfc2
+      source: https://github.com/elementary/wingpanel-indicator-bluetooth/archive/daedfc2df36eb2476b3570a79cec12096425c156.tar.gz
+      sha256: aa6625c5ddf7204909932d2327efa2c20df580ea6d7c536348804dad93053cd5
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.panel.datetime
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.panel.datetime
+    upstream:
+      version: 2.4.2+git20260830.b29dd1d
+      source: https://github.com/elementary/wingpanel-indicator-datetime/archive/b29dd1d1e738996b8cf941db1b2904043d365034.tar.gz
+      sha256: 1fbbbdd5305df9553540da3f9872a9c16d9ef0213d560d8ec2db940f5299bea7
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.panel.keyboard
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.panel.keyboard
+    upstream:
+      version: 2.4.2+git20260629.a1c6bed
+      source: https://github.com/elementary/wingpanel-indicator-keyboard/archive/a1c6bed89e9e7f5a94b4a0d877e42eb512871b1f.tar.gz
+      sha256: b200c155e6bb21de16faeaef4e5b62cd7295b4b2c8c04b31d817d832dea4b70f
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.panel.network
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.panel.network
+    upstream:
+      version: 8.0.1+git20260828.82cdad0
+      source: https://github.com/elementary/wingpanel-indicator-network/archive/82cdad09cd8f19adbe0097f8c4de8b4bd8f6b4cd.tar.gz
+      sha256: 57649b7e7857f3c11fd764bf548bbce786ae09beaa2049939145135f3f9e0c85
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.panel.nightlight
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.panel.nightlight
+    upstream:
+      version: 2.1.3+git20260822.f226c2e
+      source: https://github.com/elementary/wingpanel-indicator-nightlight/archive/f226c2e6f7b1a1d39018101e515c61af69260ebd.tar.gz
+      sha256: afed96b8559db6647ebc64fd977a69dfc669b21e49887502986fde041e90cff2
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.panel.notifications
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.panel.notifications
+    upstream:
+      version: 7.1.1+git20260827.ec79297
+      source: https://github.com/elementary/wingpanel-indicator-notifications/archive/ec792973247144362d41db5bf7f0e95deb7e0e58.tar.gz
+      sha256: ee654ae850737f220ea03199f85bcb373ccbcbcc45db77cab19e05aaee3e9951
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.panel.power
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.panel.power
+    upstream:
+      version: 8.0.2+git20260830.f8baf7a
+      source: https://github.com/elementary/wingpanel-indicator-power/archive/f8baf7a1d35d1a18a271dd752acbcbf23657ae8a.tar.gz
+      sha256: 7f5bf978d9c13f356af0003bfe2d41edd569c4c5a22bef057fb0698fbde38cb7
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.panel.sound
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.panel.sound
+    upstream:
+      version: 8.0.3+git20260828.8377fd5
+      source: https://github.com/elementary/wingpanel-indicator-sound/archive/8377fd57b3e1e0d15626a020ff3492d0e63dc9c7.tar.gz
+      sha256: 8601ad656cd46b500d9da022fb64a6f687349a3965690d9421eea904d5865d12
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.portals
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.portals
+    upstream:
+      version: 8.2.0
+      source: https://github.com/elementary/portals/archive/refs/tags/8.2.0.tar.gz
+      sha256: dd53105b93ae41e90ccdfe032366dc63ac245ac6dcda2479408033b732506223
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.quick-settings
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.quick-settings
+    upstream:
+      version: 1.4.0+git20260901.34d4538
+      source: https://github.com/elementary/quick-settings/archive/34d4538176b751dc4fe2266e7cd646d26b927a46.tar.gz
+      sha256: a453382efff635bcb3b5439fab31e3259d4ec8efac814d109f739fddbf72abe7
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.session-settings
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.session-settings
+    upstream:
+      version: 9.0.0~git20261119.467f5c5
+      source: https://github.com/elementary/session-settings/archive/467f5c56e3c74d3974a038635cde2b7a6bb16872.tar.gz
+      sha256: 577a24bdbe84657824768aeedac0fce09ac78eaf6dffadd700d9394c9d20fbeb
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.settings
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.settings
+    upstream:
+      version: 8.0.3
+      source: https://github.com/elementary/switchboard/archive/refs/tags/8.0.3.tar.gz
+      sha256: cc41024b918cfcd0bd89b3c72e079ff12804cebefbaf34d5adb84191531ee7d1
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.settings-daemon
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.settings-daemon
+    upstream:
+      version: 8.5.0
+      source: https://github.com/elementary/settings-daemon/archive/refs/tags/8.5.0.tar.gz
+      sha256: 6cff7ab2842f264e0f0b42093789de895fb28c0043a90f0fcaa2af84076ade03
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.stylesheet
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.stylesheet
+    upstream:
+      version: 8.2.2
+      source: https://github.com/elementary/stylesheet/archive/refs/tags/8.2.2.tar.gz
+      sha256: b5f016c9e7c528d18bb1fa7a405bc294af336a9d967574a66eb22e5fffb89aa9
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.tasks
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.tasks
+    upstream:
+      version: 6.3.3+git20261203.629fc1b
+      source: https://github.com/elementary/tasks/archive/629fc1b0faa4eea0646520e906fd76bfe4fb0bcf.tar.gz
+      sha256: 8680f66d6aa4527e53564b7a4a2b291610e50aa8d9b54dd6e3b364a0b20f1258
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.terminal
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.terminal
+    upstream:
+      version: 8.1.0
+      source: https://github.com/elementary/terminal/archive/refs/tags/8.1.0.tar.gz
+      sha256: 2fc908bf9c89e21443e0f343dfe8f779027a912672c75422e9128be527f34217
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: io.elementary.wingpanel
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/io.elementary.wingpanel
+    upstream:
+      version: 8.0.4+git20260902.9eda202
+      source: https://github.com/elementary/wingpanel/archive/9eda202f268adb70e89376063974a3f7895e095c.tar.gz
+      sha256: cd3851828811722b4c02db912cc5ce303b897f15f9423b15dd1d0571e0d34451
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
   - name: iso-codes
     family: hummingbird-desktops
     packaging:
@@ -5360,6 +5527,19 @@ packages:
         distgit: json-glib
     upstream:
       distgit: json-glib
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
+  - name: jxrlib
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: jxrlib
+    upstream:
+      distgit: jxrlib
     targets:
       - hummingbird
     membership: runtime
@@ -7731,19 +7911,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: libgphoto2
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: libgphoto2
-    upstream:
-      distgit: libgphoto2
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: libgsf
     family: hummingbird-desktops
     packaging:
@@ -7822,19 +7989,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: libhandy
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: libhandy
-    upstream:
-      distgit: libhandy
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: libheif
     family: hummingbird-desktops
     packaging:
@@ -7870,19 +8024,6 @@ packages:
         distgit: libiec61883
     upstream:
       distgit: libiec61883
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: libieee1284
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: libieee1284
-    upstream:
-      distgit: libieee1284
     targets:
       - hummingbird
     membership: runtime
@@ -8088,19 +8229,6 @@ packages:
         distgit: libmanette
     upstream:
       distgit: libmanette
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: libmbim
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: libmbim
-    upstream:
-      distgit: libmbim
     targets:
       - hummingbird
     membership: runtime
@@ -8460,32 +8588,6 @@ packages:
         distgit: libqalculate
     upstream:
       distgit: libqalculate
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: libqmi
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: libqmi
-    upstream:
-      distgit: libqmi
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: libqrtr-glib
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: libqrtr-glib
-    upstream:
-      distgit: libqrtr-glib
     targets:
       - hummingbird
     membership: runtime
@@ -8925,19 +9027,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: libvncserver
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: libvncserver
-    upstream:
-      distgit: libvncserver
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: libvorbis
     family: hummingbird-desktops
     packaging:
@@ -9071,8 +9160,8 @@ packages:
       rpm:
         native: src/xfce-wayland/libxfce4ui
     upstream:
-      version: 4.21.7
-      source: https://gitlab.xfce.org/xfce/libxfce4ui/-/archive/%{commit}/libxfce4ui-%{commit}.tar.gz
+      version: 4.21.9
+      source: https://archive.xfce.org/src/xfce/libxfce4ui/4.21/libxfce4ui-%{version}.tar.xz
       spec: src/xfce-wayland/libxfce4ui/libxfce4ui.spec
     targets:
       - hummingbird
@@ -9100,8 +9189,8 @@ packages:
       rpm:
         native: src/xfce-wayland/libxfce4ui
     upstream:
-      version: 4.21.7
-      source: https://gitlab.xfce.org/xfce/libxfce4ui/-/archive/%{commit}/libxfce4ui-%{commit}.tar.gz
+      version: 4.21.9
+      source: https://archive.xfce.org/src/xfce/libxfce4ui/4.21/libxfce4ui-%{version}.tar.xz
       spec: src/xfce-wayland/libxfce4ui/libxfce4ui.spec
     targets:
       - alma10
@@ -9120,8 +9209,8 @@ packages:
       rpm:
         native: src/xfce-wayland/libxfce4ui
     upstream:
-      version: 4.21.7
-      source: https://gitlab.xfce.org/xfce/libxfce4ui/-/archive/%{commit}/libxfce4ui-%{commit}.tar.gz
+      version: 4.21.9
+      source: https://archive.xfce.org/src/xfce/libxfce4ui/4.21/libxfce4ui-%{version}.tar.xz
       spec: src/xfce-wayland/libxfce4ui/libxfce4ui.spec
     targets:
       - fedora
@@ -9134,8 +9223,8 @@ packages:
       rpm:
         native: src/xfce-wayland/libxfce4util
     upstream:
-      version: 4.20.1
-      source: https://archive.xfce.org/src/xfce/libxfce4util/4.20/libxfce4util-%{version}.tar.bz2
+      version: 4.21.0
+      source: https://archive.xfce.org/src/xfce/libxfce4util/4.21/libxfce4util-%{version}.tar.xz
       spec: src/xfce-wayland/libxfce4util/libxfce4util.spec
     targets:
       - hummingbird
@@ -9149,8 +9238,8 @@ packages:
       rpm:
         native: src/xfce-wayland/libxfce4util
     upstream:
-      version: 4.20.1
-      source: https://archive.xfce.org/src/xfce/libxfce4util/4.20/libxfce4util-%{version}.tar.bz2
+      version: 4.21.0
+      source: https://archive.xfce.org/src/xfce/libxfce4util/4.21/libxfce4util-%{version}.tar.xz
       spec: src/xfce-wayland/libxfce4util/libxfce4util.spec
     targets:
       - alma10
@@ -9167,7 +9256,7 @@ packages:
       rpm:
         native: src/xfce-wayland/libxfce4windowing
     upstream:
-      version: 4.20.6
+      version: 4.20.7
       source: https://archive.xfce.org/src/xfce/libxfce4windowing/4.20/libxfce4windowing-%{version}.tar.bz2
       spec: src/xfce-wayland/libxfce4windowing/libxfce4windowing.spec
     targets:
@@ -9182,7 +9271,7 @@ packages:
       rpm:
         native: src/xfce-wayland/libxfce4windowing
     upstream:
-      version: 4.20.6
+      version: 4.20.7
       source: https://archive.xfce.org/src/xfce/libxfce4windowing/4.20/libxfce4windowing-%{version}.tar.bz2
       spec: src/xfce-wayland/libxfce4windowing/libxfce4windowing.spec
     targets:
@@ -9227,19 +9316,6 @@ packages:
         distgit: libxml++30
     upstream:
       distgit: libxml++30
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: libxml2_2.13
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: libxml2_2.13
-    upstream:
-      distgit: libxml2_2.13
     targets:
       - hummingbird
     membership: runtime
@@ -9345,6 +9421,19 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: llvm
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: llvm
+    upstream:
+      distgit: llvm
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
   - name: lm_sensors
     family: hummingbird-desktops
     packaging:
@@ -9401,19 +9490,6 @@ packages:
       version: 3.11~rc
       source: https://download.gnome.org/sources/%{name}/3.11/%{name}-%{tarball_version}.tar.xz
       spec: src/deps/localsearch/localsearch.spec
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: lockdev
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: lockdev
-    upstream:
-      distgit: lockdev
     targets:
       - hummingbird
     membership: runtime
@@ -9508,6 +9584,20 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: maya-calendar
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/maya-calendar
+    upstream:
+      version: 8.0.2+git20261203.ddad824
+      source: https://github.com/elementary/calendar/archive/ddad82448624e8846e19a44320962c535e7a55f1.tar.gz
+      sha256: 68d29393c8cd50c383e26469cdc84f4b846dee9b14cc3f766fb0cdc5610fb804
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
   - name: mdadm
     family: hummingbird-desktops
     packaging:
@@ -9601,21 +9691,6 @@ packages:
         distgit: mobile-broadband-provider-info
     upstream:
       distgit: mobile-broadband-provider-info
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: mod_dnssd
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        native: src/deps/mod_dnssd
-    upstream:
-      version: '0.6'
-      source: https://0pointer.de/lennart/projects/mod_dnssd/%{name}-%{version}.tar.gz
-      spec: src/deps/mod_dnssd/mod_dnssd.spec
     targets:
       - hummingbird
     membership: runtime
@@ -9903,19 +9978,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: net-snmp
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: net-snmp
-    upstream:
-      distgit: net-snmp
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: network-manager-applet
     family: hummingbird-desktops
     packaging:
@@ -10054,19 +10116,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: oath-toolkit
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: oath-toolkit
-    upstream:
-      distgit: oath-toolkit
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: ocean-sound-theme
     family: hummingbird-desktops
     packaging:
@@ -10113,19 +10162,6 @@ packages:
         distgit: openapv
     upstream:
       distgit: openapv
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: openconnect
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: openconnect
-    upstream:
-      distgit: openconnect
     targets:
       - hummingbird
     membership: runtime
@@ -10184,13 +10220,13 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: openvpn
+  - name: openssl
     family: hummingbird-desktops
     packaging:
       rpm:
-        distgit: openvpn
+        distgit: openssl
     upstream:
-      distgit: openvpn
+      distgit: openssl
     targets:
       - hummingbird
     membership: runtime
@@ -10420,6 +10456,75 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: pantheon-agent-polkit
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/pantheon-agent-polkit
+    upstream:
+      version: 8.1.0
+      source: https://github.com/elementary/pantheon-agent-polkit/archive/refs/tags/8.1.0.tar.gz
+      sha256: 367cddbdccd3ba45ee22b375c21a2f5010f25a72dfe7ec051956618ce81ea601
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: pantheon-files
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/pantheon-files
+    upstream:
+      version: 7.3.3
+      source: https://github.com/elementary/files/archive/refs/tags/7.3.3.tar.gz
+      sha256: 4a3f1c531fb595545a8b05691b22d132fb62c3067b835c37905529f1b7ea3471
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: pantheon-photos
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/pantheon-photos
+    upstream:
+      version: 8.0.2
+      source: https://github.com/elementary/photos/archive/refs/tags/8.0.2.tar.gz
+      sha256: a9108a9ac135076fadb526c23c2277ba7a69a4bbf3eeaa9d2ba041504e5c1799
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: pantheon-wayland-1
+    family: tideforge
+    packaging:
+      deb:
+        tideforge: packages/pantheon-wayland-1
+    upstream:
+      version: 1.1.0
+      source: https://github.com/elementary/pantheon-wayland/archive/refs/tags/1.1.0.tar.gz
+      sha256: 337a9f167b05a0202c230b72fcb0aac637deae6c8ff70420b49b4aa7670dc59d
+    targets:
+      - ubuntu
+    membership: runtime
+    referenced_by:
+      - .github/workflows/package-factory.yml
+  - name: papirus-icon-theme
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: papirus-icon-theme
+    upstream:
+      distgit: papirus-icon-theme
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
   - name: parted
     family: hummingbird-desktops
     packaging:
@@ -10485,32 +10590,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: pcsc-lite
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: pcsc-lite
-    upstream:
-      distgit: pcsc-lite
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: pinentry
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: pinentry
-    upstream:
-      distgit: pinentry
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: pipewire
     family: gnome50
     packaging:
@@ -10554,32 +10633,6 @@ packages:
       version: '%{majorversion}.%{minorversion}.%{microversion}'
       source: https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/%{gitcommit}/pipewire-%{shortcommit}.tar.gz
       spec: src/deps/pipewire/pipewire.spec
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: pixman
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: pixman
-    upstream:
-      distgit: pixman
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: pkcs11-helper
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: pkcs11-helper
-    upstream:
-      distgit: pkcs11-helper
     targets:
       - hummingbird
     membership: runtime
@@ -10673,6 +10726,19 @@ packages:
         distgit: plasma-keyboard
     upstream:
       distgit: plasma-keyboard
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
+  - name: plasma-milou
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: plasma-milou
+    upstream:
+      distgit: plasma-milou
     targets:
       - hummingbird
     membership: runtime
@@ -11075,6 +11141,19 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: pygobject3
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: pygobject3
+    upstream:
+      distgit: pygobject3
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
   - name: pykickstart
     family: hummingbird-desktops
     packaging:
@@ -11179,6 +11258,19 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: python-attrs
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: python-attrs
+    upstream:
+      distgit: python-attrs
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
   - name: python-blivet
     family: hummingbird-desktops
     packaging:
@@ -11199,6 +11291,19 @@ packages:
         distgit: python-bugzilla
     upstream:
       distgit: python-bugzilla
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
+  - name: python-cffi
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: python-cffi
+    upstream:
+      distgit: python-cffi
     targets:
       - hummingbird
     membership: runtime
@@ -11238,19 +11343,6 @@ packages:
         distgit: python-click-threading
     upstream:
       distgit: python-click-threading
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: python-configobj
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: python-configobj
-    upstream:
-      distgit: python-configobj
     targets:
       - hummingbird
     membership: runtime
@@ -11512,13 +11604,13 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: python-oauthlib
+  - name: python-packaging
     family: hummingbird-desktops
     packaging:
       rpm:
-        distgit: python-oauthlib
+        distgit: python-packaging
     upstream:
-      distgit: python-oauthlib
+      distgit: python-packaging
     targets:
       - hummingbird
     membership: runtime
@@ -11590,6 +11682,19 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: python-pycparser
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: python-pycparser
+    upstream:
+      distgit: python-pycparser
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
   - name: python-pydantic
     family: hummingbird-desktops
     packaging:
@@ -11597,19 +11702,6 @@ packages:
         distgit: python-pydantic
     upstream:
       distgit: python-pydantic
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: python-pydantic-core
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: python-pydantic-core
-    upstream:
-      distgit: python-pydantic-core
     targets:
       - hummingbird
     membership: runtime
@@ -11662,6 +11754,19 @@ packages:
         distgit: python-pyudev
     upstream:
       distgit: python-pyudev
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
+  - name: python-requests
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: python-requests
+    upstream:
+      distgit: python-requests
     targets:
       - hummingbird
     membership: runtime
@@ -11754,6 +11859,19 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: python-tenacity
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: python-tenacity
+    upstream:
+      distgit: python-tenacity
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
   - name: python-trove-classifiers
     family: hummingbird-desktops
     packaging:
@@ -11761,6 +11879,19 @@ packages:
         distgit: python-trove-classifiers
     upstream:
       distgit: python-trove-classifiers
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
+  - name: python-typing-extensions
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: python-typing-extensions
+    upstream:
+      distgit: python-typing-extensions
     targets:
       - hummingbird
     membership: runtime
@@ -11912,6 +12043,19 @@ packages:
     membership: runtime
     referenced_by:
       - .github/workflows/package-factory.yml
+  - name: python3.15
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: python3.15
+    upstream:
+      distgit: python3.15
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
   - name: pytz
     family: hummingbird-desktops
     packaging:
@@ -11945,6 +12089,19 @@ packages:
         distgit: qaccessibilityclient
     upstream:
       distgit: qaccessibilityclient
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
+  - name: qca
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: qca
+    upstream:
+      distgit: qca
     targets:
       - hummingbird
     membership: runtime
@@ -11997,6 +12154,19 @@ packages:
         distgit: qt6-qt5compat
     upstream:
       distgit: qt6-qt5compat
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
+      - manifests/package-builds.yaml
+  - name: qt6-qtbase
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        distgit: qt6-qtbase
+    upstream:
+      distgit: qt6-qtbase
     targets:
       - hummingbird
     membership: runtime
@@ -12513,32 +12683,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: sane-airscan
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: sane-airscan
-    upstream:
-      distgit: sane-airscan
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: sane-backends
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: sane-backends
-    upstream:
-      distgit: sane-backends
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: satyr
     family: hummingbird-desktops
     packaging:
@@ -13019,32 +13163,6 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
-  - name: sshpass
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: sshpass
-    upstream:
-      distgit: sshpass
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: sso-mib
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: sso-mib
-    upstream:
-      distgit: sso-mib
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
   - name: sssd
     family: tideforge
     packaging:
@@ -13066,19 +13184,6 @@ packages:
         distgit: startup-notification
     upstream:
       distgit: startup-notification
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: stoken
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: stoken
-    upstream:
-      distgit: stoken
     targets:
       - hummingbird
     membership: runtime
@@ -13231,8 +13336,8 @@ packages:
       rpm:
         native: src/xfce-wayland/thunar
     upstream:
-      version: 4.21.0
-      source: https://gitlab.xfce.org/xfce/thunar/-/archive/%{commit}/thunar-%{commit}.tar.gz
+      version: 4.21.7
+      source: https://archive.xfce.org/src/xfce/thunar/4.21/thunar-%{version}.tar.xz
       spec: src/xfce-wayland/thunar/thunar.spec
     targets:
       - alma10
@@ -13310,7 +13415,7 @@ packages:
         native: src/xfce-wayland/tumbler
     upstream:
       version: 4.21.1
-      source: https://gitlab.xfce.org/xfce/tumbler/-/archive/%{commit}/tumbler-%{commit}.tar.gz
+      source: https://archive.xfce.org/src/xfce/tumbler/4.21/tumbler-%{version}.tar.xz
       spec: src/xfce-wayland/tumbler/tumbler.spec
     targets:
       - hummingbird
@@ -13325,7 +13430,7 @@ packages:
         native: src/xfce-wayland/tumbler
     upstream:
       version: 4.21.1
-      source: https://gitlab.xfce.org/xfce/tumbler/-/archive/%{commit}/tumbler-%{commit}.tar.gz
+      source: https://archive.xfce.org/src/xfce/tumbler/4.21/tumbler-%{version}.tar.xz
       spec: src/xfce-wayland/tumbler/tumbler.spec
     targets:
       - alma10
@@ -13342,7 +13447,7 @@ packages:
       rpm:
         native: src/hummingbird/tuna-desktop
     upstream:
-      version: 1.0.0~beta.2
+      version: 1.0.0~beta.4
       source: '%{url}/archive/refs/tags/v%{upstream_version}.tar.gz#/tuna-desktop-%{upstream_version}.tar.gz'
       spec: src/hummingbird/tuna-desktop/tuna-desktop.spec
     targets:
@@ -13363,9 +13468,9 @@ packages:
       gpkg:
         tideforge: packages/tuna-desktop
     upstream:
-      version: 1.0.0~beta.2
-      source: https://github.com/tuna-os/tuna-desktop/archive/refs/tags/v1.0.0-beta.2.tar.gz
-      sha256: 1e8abf38f4959a171007c3c61865057b76deaeb92aa7cbb79bcade830ec999b3
+      version: 1.0.0~beta.4
+      source: https://github.com/tuna-os/tuna-desktop/archive/refs/tags/v1.0.0-beta.4.tar.gz
+      sha256: 596dcc1e5ab57196317c6c625d78b8d15ce78548c9ba531fdf0a14c4e516d9f6
     targets:
       - arch
       - debian
@@ -13373,10 +13478,12 @@ packages:
       - eln
       - fedora
       - gentoo
+      - noble
       - opensuse-tumbleweed
       - rawhide
       - trixie
       - ubuntu
+      - ubuntu-rolling
     membership: runtime
     referenced_by:
       - .github/workflows/package-factory.yml
@@ -13494,6 +13601,35 @@ packages:
     referenced_by:
       - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
+  - name: update-m1n1-hook
+    family: asahi
+    packaging:
+      rpm:
+        native: src/asahi/update-m1n1-hook
+    upstream:
+      version: '1'
+      source: 60-update-m1n1.install
+      spec: src/asahi/update-m1n1-hook/update-m1n1-hook.spec
+    targets:
+      - el10
+    membership: runtime
+    referenced_by:
+      - build-order-asahi-aarch64.yml
+      - manifests/package-builds.yaml
+  - name: update-m1n1-hook
+    family: asahi-aarch64
+    packaging:
+      rpm:
+        native: src/asahi/update-m1n1-hook
+    upstream:
+      version: '1'
+      source: 60-update-m1n1.install
+      spec: src/asahi/update-m1n1-hook/update-m1n1-hook.spec
+    targets:
+      - el10
+    membership: runtime
+    referenced_by:
+      - build-order-asahi-aarch64.yml
   - name: upower
     family: hummingbird-desktops
     packaging:
@@ -13501,19 +13637,6 @@ packages:
         distgit: upower
     upstream:
       distgit: upower
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: usbmuxd
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: usbmuxd
-    upstream:
-      distgit: usbmuxd
     targets:
       - hummingbird
     membership: runtime
@@ -13617,19 +13740,6 @@ packages:
         distgit: volume_key
     upstream:
       distgit: volume_key
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: vpnc-script
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: vpnc-script
-    upstream:
-      distgit: vpnc-script
     targets:
       - hummingbird
     membership: runtime
@@ -13743,7 +13853,7 @@ packages:
       rpm:
         native: src/deps/wayland-protocols
     upstream:
-      version: '1.47'
+      version: '1.48'
       source: https://gitlab.freedesktop.org/wayland/%{name}/-/releases/%{version}/downloads/%{name}-%{version}.tar.xz
       spec: src/deps/wayland-protocols/wayland-protocols.spec
     targets:
@@ -13760,7 +13870,7 @@ packages:
       rpm:
         native: src/deps/wayland-protocols
     upstream:
-      version: '1.47'
+      version: '1.48'
       source: https://gitlab.freedesktop.org/wayland/%{name}/-/releases/%{version}/downloads/%{name}-%{version}.tar.xz
       spec: src/deps/wayland-protocols/wayland-protocols.spec
     targets:
@@ -14301,7 +14411,7 @@ packages:
         native: src/xfce-wayland/xfce4-appfinder
     upstream:
       version: 4.21.1
-      source: https://gitlab.xfce.org/xfce/xfce4-appfinder/-/archive/%{commit}/xfce4-appfinder-%{commit}.tar.gz
+      source: https://archive.xfce.org/src/xfce/xfce4-appfinder/4.21/xfce4-appfinder-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-appfinder/xfce4-appfinder.spec
     targets:
       - alma10
@@ -14372,8 +14482,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfce4-dev-tools
     upstream:
-      version: 4.20.0
-      source: https://archive.xfce.org/src/xfce/xfce4-dev-tools/4.20/xfce4-dev-tools-%{version}.tar.bz2
+      version: 4.21.2
+      source: https://archive.xfce.org/src/xfce/xfce4-dev-tools/4.21/xfce4-dev-tools-%{version}.tar.bz2
       spec: src/xfce-wayland/xfce4-dev-tools/xfce4-dev-tools.spec
     targets:
       - alma10
@@ -14390,8 +14500,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfce4-genmon-plugin
     upstream:
-      version: 4.2.1
-      source: https://archive.xfce.org/src/panel-plugins/xfce4-genmon-plugin/4.2/xfce4-genmon-plugin-4.2.1.tar.bz2
+      version: 4.3.0
+      source: https://archive.xfce.org/src/panel-plugins/xfce4-genmon-plugin/4.3/xfce4-genmon-plugin-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-genmon-plugin/xfce4-genmon-plugin.spec
     targets:
       - alma10
@@ -14444,8 +14554,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfce4-panel
     upstream:
-      version: 4.21.0
-      source: https://gitlab.xfce.org/xfce/xfce4-panel/-/archive/%{commit}/xfce4-panel-%{commit}.tar.gz
+      version: 4.21.3
+      source: https://archive.xfce.org/src/xfce/xfce4-panel/4.21/xfce4-panel-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-panel/xfce4-panel.spec
     targets:
       - hummingbird
@@ -14459,8 +14569,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfce4-panel
     upstream:
-      version: 4.21.0
-      source: https://gitlab.xfce.org/xfce/xfce4-panel/-/archive/%{commit}/xfce4-panel-%{commit}.tar.gz
+      version: 4.21.3
+      source: https://archive.xfce.org/src/xfce/xfce4-panel/4.21/xfce4-panel-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-panel/xfce4-panel.spec
     targets:
       - alma10
@@ -14478,7 +14588,7 @@ packages:
         native: src/xfce-wayland/xfce4-power-manager
     upstream:
       version: 4.21.1
-      source: https://gitlab.xfce.org/xfce/xfce4-power-manager/-/archive/%{commit}/xfce4-power-manager-%{commit}.tar.gz
+      source: https://archive.xfce.org/src/xfce/xfce4-power-manager/4.21/xfce4-power-manager-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-power-manager/xfce4-power-manager.spec
     targets:
       - alma10
@@ -14495,8 +14605,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfce4-pulseaudio-plugin
     upstream:
-      version: 0.4.9
-      source: https://archive.xfce.org/src/panel-plugins/xfce4-pulseaudio-plugin/0.4/xfce4-pulseaudio-plugin-0.4.9.tar.bz2
+      version: 0.5.1
+      source: https://archive.xfce.org/src/panel-plugins/xfce4-pulseaudio-plugin/0.5/xfce4-pulseaudio-plugin-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-pulseaudio-plugin/xfce4-pulseaudio-plugin.spec
     targets:
       - alma10
@@ -14531,8 +14641,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfce4-sensors-plugin
     upstream:
-      version: 1.4.5
-      source: https://archive.xfce.org/src/panel-plugins/xfce4-sensors-plugin/1.4/xfce4-sensors-plugin-%{version}.tar.bz2
+      version: 1.5.0
+      source: https://archive.xfce.org/src/panel-plugins/xfce4-sensors-plugin/1.5/xfce4-sensors-plugin-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-sensors-plugin/xfce4-sensors-plugin.spec
     targets:
       - alma10
@@ -14549,8 +14659,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfce4-session
     upstream:
-      version: 4.21.0
-      source: https://gitlab.xfce.org/xfce/xfce4-session/-/archive/%{commit}/xfce4-session-%{commit}.tar.gz
+      version: 4.21.2
+      source: https://archive.xfce.org/src/xfce/xfce4-session/4.21/xfce4-session-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-session/xfce4-session.spec
     targets:
       - hummingbird
@@ -14564,8 +14674,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfce4-session
     upstream:
-      version: 4.21.0
-      source: https://gitlab.xfce.org/xfce/xfce4-session/-/archive/%{commit}/xfce4-session-%{commit}.tar.gz
+      version: 4.21.2
+      source: https://archive.xfce.org/src/xfce/xfce4-session/4.21/xfce4-session-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-session/xfce4-session.spec
     targets:
       - alma10
@@ -14582,8 +14692,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfce4-settings
     upstream:
-      version: 4.21.0
-      source: https://gitlab.xfce.org/xfce/xfce4-settings/-/archive/%{commit}/xfce4-settings-%{commit}.tar.gz
+      version: 4.21.3
+      source: https://archive.xfce.org/src/xfce/xfce4-settings/4.21/xfce4-settings-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-settings/xfce4-settings.spec
     targets:
       - hummingbird
@@ -14597,8 +14707,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfce4-settings
     upstream:
-      version: 4.21.0
-      source: https://gitlab.xfce.org/xfce/xfce4-settings/-/archive/%{commit}/xfce4-settings-%{commit}.tar.gz
+      version: 4.21.3
+      source: https://archive.xfce.org/src/xfce/xfce4-settings/4.21/xfce4-settings-%{version}.tar.xz
       spec: src/xfce-wayland/xfce4-settings/xfce4-settings.spec
     targets:
       - alma10
@@ -14746,7 +14856,7 @@ packages:
         native: src/xfce-wayland/xfconf
     upstream:
       version: 4.21.2
-      source: https://gitlab.xfce.org/xfce/xfconf/-/archive/%{commit}/xfconf-%{commit}.tar.gz
+      source: https://archive.xfce.org/src/xfce/xfconf/4.21/xfconf-%{version}.tar.xz
       spec: src/xfce-wayland/xfconf/xfconf.spec
     targets:
       - hummingbird
@@ -14800,7 +14910,7 @@ packages:
         native: src/xfce-wayland/xfconf
     upstream:
       version: 4.21.2
-      source: https://gitlab.xfce.org/xfce/xfconf/-/archive/%{commit}/xfconf-%{commit}.tar.gz
+      source: https://archive.xfce.org/src/xfce/xfconf/4.21/xfconf-%{version}.tar.xz
       spec: src/xfce-wayland/xfconf/xfconf.spec
     targets:
       - alma10
@@ -14820,7 +14930,7 @@ packages:
         native: src/xfce-wayland/xfconf
     upstream:
       version: 4.21.2
-      source: https://gitlab.xfce.org/xfce/xfconf/-/archive/%{commit}/xfconf-%{commit}.tar.gz
+      source: https://archive.xfce.org/src/xfce/xfconf/4.21/xfconf-%{version}.tar.xz
       spec: src/xfce-wayland/xfconf/xfconf.spec
     targets:
       - fedora
@@ -14833,8 +14943,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfdesktop
     upstream:
-      version: 4.21.0
-      source: https://gitlab.xfce.org/xfce/xfdesktop/-/archive/%{commit}/xfdesktop-%{commit}.tar.gz
+      version: 4.21.1
+      source: https://archive.xfce.org/src/xfce/xfdesktop/4.21/xfdesktop-%{version}.tar.xz
       spec: src/xfce-wayland/xfdesktop/xfdesktop.spec
     targets:
       - hummingbird
@@ -14848,8 +14958,8 @@ packages:
       rpm:
         native: src/xfce-wayland/xfdesktop
     upstream:
-      version: 4.21.0
-      source: https://gitlab.xfce.org/xfce/xfdesktop/-/archive/%{commit}/xfdesktop-%{commit}.tar.gz
+      version: 4.21.1
+      source: https://archive.xfce.org/src/xfce/xfdesktop/4.21/xfdesktop-%{version}.tar.xz
       spec: src/xfce-wayland/xfdesktop/xfdesktop.spec
     targets:
       - alma10
@@ -14859,6 +14969,21 @@ packages:
     membership: runtime
     referenced_by:
       - build-order-xfce.yml
+      - manifests/package-builds.yaml
+  - name: xfwl4
+    family: hummingbird-desktops
+    packaging:
+      rpm:
+        native: src/xfce-wayland/xfwl4
+    upstream:
+      version: 4.21.0
+      source: https://gitlab.xfce.org/xfce/xfwl4/-/archive/%{commit}/xfwl4-%{commit}.tar.gz
+      spec: src/xfce-wayland/xfwl4/xfwl4.spec
+    targets:
+      - hummingbird
+    membership: runtime
+    referenced_by:
+      - build-order-hummingbird-desktops.yml
       - manifests/package-builds.yaml
   - name: xfwl4
     family: queue-xfce
@@ -15179,32 +15304,6 @@ packages:
         distgit: xwayland-satellite
     upstream:
       distgit: xwayland-satellite
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: yelp
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: yelp
-    upstream:
-      distgit: yelp
-    targets:
-      - hummingbird
-    membership: runtime
-    referenced_by:
-      - build-order-hummingbird-desktops.yml
-      - manifests/package-builds.yaml
-  - name: yelp-xsl
-    family: hummingbird-desktops
-    packaging:
-      rpm:
-        distgit: yelp-xsl
-    upstream:
-      distgit: yelp-xsl
     targets:
       - hummingbird
     membership: runtime
