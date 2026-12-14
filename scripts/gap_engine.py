@@ -747,6 +747,12 @@ def consumed_indexes(measurement: dict | None, arch: str, cache: pathlib.Path) -
     return out
 
 
+def index_serves(entry: dict, desktop: str | None) -> bool:
+    """Unscoped indexes serve every desktop and target-wide retained roots."""
+    serves = entry.get("serves")
+    return serves is None or (desktop is not None and desktop in serves)
+
+
 def desktop_available(
     have: set[str], target_evr: dict[str, set[str]], consumed: list[dict],
     desktop: str | None,
@@ -754,7 +760,7 @@ def desktop_available(
     """Add only repositories visible to this desktop (or to retained roots)."""
     available, available_evr = have, target_evr
     for entry in consumed:
-        if entry["serves"] is not None and desktop not in entry["serves"]:
+        if not index_serves(entry, desktop):
             continue
         if available is have:
             available, available_evr = have.copy(), target_evr.copy()

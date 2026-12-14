@@ -519,8 +519,10 @@ leg built only 79 of the 209 packages in `layer-00` in 4.5 hours (run
 GNOME and COSMIC require and install `alsa-sof-firmware` and `alsa-firmware`.
 Fedora ships these separately from `linux-firmware`; Rawhide does not provide
 the name `sof-firmware`. The component audit checks both names in each desktop's
-install list. Gap measurement respects each consumed index's `serves` list:
-a package supplied by Utah for GNOME does not satisfy a COSMIC root.
+install list. Gap measurement and the static installability gate respect each
+consumed index's `serves` list: a package supplied by Utah for GNOME does not
+satisfy a COSMIC root. Target-wide retained roots use the target and any
+unscoped indexes, not repositories enabled only by a specific desktop.
 
 Regenerate the runtime closure with the command above. After publishing the
 RPMs, rebuild both images and check each image's `.packages` artifact for both
